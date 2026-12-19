@@ -5,7 +5,7 @@
 // never opens mid-composition. `@pi` (chat mode's agent mention) is never completed as a file; in chat mode a
 // synthetic "@pi — mention Pi" item comes first.
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
-import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { Fragment, type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 import {
 	applyFileCompletion,
 	atItems,
@@ -20,8 +20,9 @@ import {
 	pathItems,
 	shouldTriggerFileCompletion,
 } from "../runtime/completion.ts";
+import { AtCompletionSources } from "../runtime/composer.ts";
 import { FileIndex } from "../runtime/file-index.ts";
-import { useObject, useStatus } from "../runtime/web.tsx";
+import { useHost, useObject, useRegistry, useStatus } from "../runtime/web.tsx";
 import type { DraftInput } from "./composer-state.tsx";
 
 const DEBOUNCE_MS = 80;
@@ -67,6 +68,8 @@ export function useFileCompletion(
 	// Re-renders when the index becomes live (or goes), so the arrival below can ask again.
 	const status = useStatus(index);
 	const live = status === "live" && index?.variant === "reader" ? index : undefined;
+	const host = useHost();
+	const atSources = useRegistry(AtCompletionSources);
 
 	const close = () => {
 		request.current++;
@@ -94,22 +97,38 @@ export function useFileCompletion(
 				return true;
 			}
 			timer.current = setTimeout(() => {
-				if (!live) {
-					setPopover(mention.length ? { items: mention, prefix: at, selected: 0 } : undefined);
-					return;
-				}
-				void live
-					.complete({ query: rawPrefix, limit: 20 }, BACKGROUND_CONTEXT)
-					.then((result) => {
+				const fromFiles = live
+					? live.complete({ query: rawPrefix, limit: 20 }, BACKGROUND_CONTEXT).then((result) => ({
+							items: atItems(result.items, { isQuotedPrefix }),
+							truncated: result.truncated,
+						}))
+					: Promise.resolve({ items: [] as CompletionItem[], truncated: false });
+				// Plugins' own `@` groups (e.g. project plans): queried beside the files, a failing one just adds nothing.
+				const fromPlugins = [...atSources]
+					.sort(
+						([leftName, left], [rightName, right]) =>
+							left.order - right.order || leftName.localeCompare(rightName),
+					)
+					.map(async ([, source]) => {
+						if (!scope) return [];
+						try {
+							const items = await source.items(host, scope, rawPrefix);
+							return items.map((item) => ({ ...item, group: item.group ?? source.group }));
+						} catch {
+							return [];
+						}
+					});
+				void Promise.all([fromFiles, ...fromPlugins])
+					.then(([files, ...groups]) => {
 						if (id !== request.current) return;
-						const items = [...mention, ...atItems(result.items, { isQuotedPrefix })];
+						const items = [...mention, ...groups.flat(), ...files.items];
 						setPopover(
-							items.length || result.truncated
+							items.length || files.truncated
 								? {
 										items,
 										prefix: at,
 										selected: 0,
-										...(result.truncated ? { hint: "Partial index: the directory is very large" } : {}),
+										...(files.truncated ? { hint: "Partial index: the directory is very large" } : {}),
 									}
 								: undefined,
 						);
@@ -148,6 +167,16 @@ export function useFileCompletion(
 		const element = textarea.current;
 		if (!element) return;
 		const cursor = element.selectionStart;
+		// A reference text (project plans) replaces only the `@` token and may span lines.
+		if (item.value.includes("\n")) {
+			const start = cursor - prefix.length;
+			const text = element.value.slice(0, start) + item.value + element.value.slice(cursor);
+			setDraft(text);
+			setPopover(undefined);
+			const caret = start + item.value.length;
+			requestAnimationFrame(() => element.setSelectionRange(caret, caret));
+			return;
+		}
 		const lineStart = element.value.lastIndexOf("\n", cursor - 1) + 1;
 		const lineEnd = element.value.indexOf("\n", cursor);
 		const end = lineEnd === -1 ? element.value.length : lineEnd;
@@ -235,20 +264,24 @@ export function FileCompletionPopover({ completion }: { completion: FileCompleti
 	return (
 		<div className="file-completion" role="listbox" aria-label="File completion">
 			{popover.items.map((item, index) => (
-				<div
-					key={`${item.value}-${index}`}
-					role="option"
-					tabIndex={-1}
-					aria-selected={index === popover.selected}
-					className={index === popover.selected ? "selected" : undefined}
-					onMouseDown={(event) => {
-						event.preventDefault();
-						completion.choose(index);
-					}}
-				>
-					<span className="file-completion-label">{item.label}</span>
-					{item.description && <span className="file-completion-path">{item.description}</span>}
-				</div>
+				<Fragment key={`${item.value}-${index}`}>
+					{item.group && popover.items[index - 1]?.group !== item.group && (
+						<div className="file-completion-group">{item.group}</div>
+					)}
+					<div
+						role="option"
+						tabIndex={-1}
+						aria-selected={index === popover.selected}
+						className={index === popover.selected ? "selected" : undefined}
+						onMouseDown={(event) => {
+							event.preventDefault();
+							completion.choose(index);
+						}}
+					>
+						<span className="file-completion-label">{item.label}</span>
+						{item.description && <span className="file-completion-path">{item.description}</span>}
+					</div>
+				</Fragment>
 			))}
 			{popover.hint && <div className="file-completion-hint">{popover.hint}</div>}
 		</div>

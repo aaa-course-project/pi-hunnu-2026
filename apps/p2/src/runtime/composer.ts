@@ -3,6 +3,7 @@
 import { BACKGROUND_CONTEXT } from "@earendil-works/chord/context";
 import type { Host } from "./chord.ts";
 import { keyedRegistry } from "./chord.ts";
+import type { CompletionItem } from "./completion.ts";
 
 /** The text to send to a session's conversation instead of `text`, or undefined to leave it alone. */
 export type ComposerExpander = (
@@ -12,6 +13,18 @@ export type ComposerExpander = (
 	text: string,
 ) => Promise<string | undefined>;
 export const ComposerExpanders = keyedRegistry<ComposerExpander>("p2.web-composer-expanders");
+
+/**
+ * `@` completion sources beyond the session's files (`file-completion.tsx`): a web facet contributes one to offer
+ * its own items under `group`, queried by the text after `@` on every keystroke (debounced).
+ */
+export type AtCompletionSource = {
+	readonly group: string;
+	/** Lower first; leave gaps (10, 20, ...) for later plugins. */
+	readonly order: number;
+	items(host: Host, scope: { session: string; conversation: number }, query: string): Promise<CompletionItem[]>;
+};
+export const AtCompletionSources = keyedRegistry<AtCompletionSource>("p2.web-at-sources");
 
 /** `text` as the first expander (in key order) that changes it gives it, else unchanged. */
 export async function expandComposerText(

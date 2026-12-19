@@ -2328,6 +2328,14 @@ button.diff-number:hover {
 .file-completion-hint {
 	padding: var(--s1) var(--s2);
 }
+/* A plugin's group of `@` items (e.g. project plans), above its rows. */
+.file-completion-group {
+	padding: var(--s1) var(--s2) 0;
+	color: var(--faint);
+	font-size: var(--fs-xs);
+	font-weight: var(--fw-strong);
+	letter-spacing: 0.04em;
+}
 .queued {
 	display: flex;
 	flex-direction: column;
