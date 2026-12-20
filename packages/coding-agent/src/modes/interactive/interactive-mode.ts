@@ -6712,6 +6712,9 @@ export class InteractiveMode {
 			if (outputPath?.endsWith(".jsonl")) {
 				const filePath = this.session.exportToJsonl(outputPath);
 				this.showStatus(`Session exported to: ${filePath}`);
+			} else if (outputPath?.toLowerCase().endsWith(".md")) {
+				const filePath = this.session.exportToMarkdown(outputPath);
+				this.showStatus(`Session exported to: ${filePath}`);
 			} else {
 				const filePath = await this.session.exportToHtml(outputPath, {
 					themeName: theme.name,
