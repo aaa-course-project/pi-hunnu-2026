@@ -1,5 +1,6 @@
 // What plugins use to show their tools' calls in the chat (`@p2/app/v1/web`): the contribution's types, words helpers
 // and the parts a call's detail is built from. A plugin contributes its tools' `ToolActivity` to `ToolActivities`.
+export { ActivityExtras } from "../../runtime/web-core.ts";
 export {
 	CommandBlock,
 	DetailImages,

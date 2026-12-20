@@ -14,6 +14,9 @@ export const Slots = keyedRegistry<ComponentType<{ children?: ReactNode }>>("p2.
  */
 export const ToolActivities = keyedRegistry<ToolActivity>("p2.web-tool-activities");
 
+/** Interactive additions below an activity, keyed by plugin. */
+export const ActivityExtras = keyedRegistry<ComponentType<{ callIds: readonly string[] }>>("p2.web-activity-extras");
+
 /** A plugin's section of the Settings window (src/web/SettingsNav.tsx). */
 export type SettingsSection = {
 	/** The entry's text in the window's list of sections. */
@@ -104,6 +107,7 @@ export const webCoreFacet = defineFacet((host) => {
 	serveKeyed(host, Slots);
 	serveKeyed(host, ComposerExpanders);
 	serveKeyed(host, ToolActivities);
+	serveKeyed(host, ActivityExtras);
 	serveKeyed(host, SettingsSections);
 	serveKeyed(host, Commands);
 	serveKeyed(host, CommandPages);
