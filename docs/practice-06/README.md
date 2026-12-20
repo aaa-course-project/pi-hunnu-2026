@@ -20,7 +20,43 @@
 | F04 只撤销 AI 的改动 | 将原始 Login.vue 加入临时 Git 索引，手写 `<!-- student -->`。让 P2 的 edit 把 Login 改成 Sign in。打开 Workspace → Changes → Login.vue，同时看见注释和新文案。[差异页](images/04-web.png) | [工作区](../../apps/p2/plugins/workspace/file.tsx)可查看差异和评论。另在独立样例重建相同状态，执行 `git restore --worktree -- Login.vue` 后只剩 `<template>Login</template>`，手写注释也消失。需要记录 AI 动手前的文件内容。 |
 | F05 复用登录页审查模板 | 创建 `.pi/prompts/review.md`，内容为 `Review $1 for $2`。输入 `/review Login.vue performance`，[P2 模板服务](../../apps/p2/plugins/prompt/contract.ts)和 [CLI 模板加载与展开函数](../../packages/coding-agent/src/core/prompt-templates.ts)都得到 `Review Login.vue for performance`。将展开结果发送到 P2，仿真模型原样回显。[页面](images/05-web.png) | 两端已有位置参数替换。测试中需手建文件并记住参数顺序，希望在网页完成建模板、填参和预览。 |
 
-### 2.2 复验方法与证据范围
+### 2.2 原版实测截图
+
+#### F01 项目计划管理
+
+同一项目中，第一个会话列出了登录测试任务，第二个会话返回 `No todos`。
+
+![PowerShell 中两个独立会话的待办查询结果](images/01-cli.png)
+
+#### F02 删除命令审批
+
+**CLI**　PowerShell 和 Bash 各执行一次删除。两次操作前后，`Test-Path` 都从 `True` 变为 `False`。
+
+![PowerShell 终端中两种删除命令的执行结果](images/02-cli.png)
+
+**P2 Web**　聊天区显示 Bash 调用和完成记录，执行过程中未出现审批卡片。
+
+![P2 执行 Bash 删除测试文件的会话记录](images/02-web.png)
+
+#### F03 Markdown 会话导出
+
+指定 `.md` 后缀后，文件首行仍为 `<!DOCTYPE html>`，与 HTML 导出文件的哈希值相同。
+
+![PowerShell 中导出文件的首行及哈希比较结果](images/03-cli.png)
+
+#### F04 文件变更审查与回滚
+
+工作区差异页同时显示学生手写的注释和 AI 修改后的登录文案。
+
+![P2 中 Login.vue 的差异与对应编辑记录](images/04-web.png)
+
+#### F05 提示词库管理
+
+模板服务展开文件名与审查重点后，聊天区显示发送的正文和仿真模型的回复。
+
+![P2 会话中展开后的审查提示词及回显](images/05-web.png)
+
+### 2.3 复验方法与证据范围
 
 在安装依赖并生成模型数据的基线目录中，按 [CLI 启动脚本](../../pi-test.bat)和 [P2 运行说明](../../apps/p2/README.md)分别启动。以下示例使用 PowerShell 7，样例会话截取自仓库测试数据。
 
