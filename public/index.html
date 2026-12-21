@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提示词模板库 - P2 Web</title>
+  <style>
+    /* P2 Web 风格 - 浅色主题，匹配原版界面 */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f6f8fa;
+      --bg-tertiary: #eaeef2;
+      --border-color: #d0d7de;
+      --text-primary: #24292f;
+      --text-secondary: #656d76;
+      --text-muted: #8b949e;
+      --accent-blue: #0969da;
+      --accent-blue-hover: #0550ae;
+      --accent-green: #1a7f37;
+      --accent-purple: #8250df;
+      --accent-orange: #bf8700;
+      --accent-red: #cf222e;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', Helvetica, Arial, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    
+    /* 头部 - 模仿 P2 Web 顶部栏 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+    
+    /* 按钮 - 模仿 P2 Web 按钮样式 */
+    .btn {
+      padding: 5px 16px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .btn:hover {
+      background: var(--bg-tertiary);
+    }
+    
+    .btn-primary {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: #ffffff;
+    }
+    
+    .btn-primary:hover {
+      background: var(--accent-blue-hover);
+      border-color: var(--accent-blue-hover);
+    }
+    
+    .btn-danger {
+      background: transparent;
+      border-color: var(--accent-red);
+      color: var(--accent-red);
+    }
+    
+    .btn-danger:hover {
+      background: var(--accent-red);
+      color: #ffffff;
+    }
+    
+    .btn-sm {
+      padding: 3px 12px;
+      font-size: 12px;
+    }
+    
+    /* 工具栏 */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    
+    .search-box {
+      flex: 1;
+      padding: 5px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    
+    .search-box:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+    }
+    
+    .search-box::placeholder {
+      color: var(--text-muted);
+    }
+    
+    .filter-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 5px 10px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+    
+    .filter-toggle:hover {
+      background: var(--bg-secondary);
+    }
+    
+    /* 模板列表 - 模仿 P2 Web 侧边栏卡片样式 */
+    .template-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    
+    .template-card {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 16px;
+      transition: all 0.15s ease;
+    }
+    
+    .template-card:hover {
+      border-color: var(--text-muted);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    
+    .template-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    
+    .template-info {
+      flex: 1;
+    }
+    
+    .template-name {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    
+    .template-cmd {
+      font-size: 12px;
+      color: var(--accent-purple);
+      background: rgba(130, 80, 223, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    }
+    
+    .template-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+    
+    .template-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    
+    .star-btn {
+      background: none;
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+      color: var(--text-muted);
+      padding: 4px;
+      transition: color 0.15s ease;
+    }
+    
+    .star-btn.active {
+      color: var(--accent-orange);
+    }
+    
+    .star-btn:hover {
+      color: var(--accent-orange);
+    }
+    
+    .template-preview {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    }
+    
+    .template-params {
+      margin-top: 10px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    
+    .param-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      background: rgba(26, 127, 55, 0.1);
+      color: var(--accent-green);
+      border: 1px solid rgba(26, 127, 55, 0.3);
+      border-radius: 4px;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    }
+    
+    /* Modal - 模仿 P2 Web 弹窗样式 */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.5);
+      z-index: 200;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .modal-overlay.show {
+      display: flex;
+    }
+    
+    .modal {
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      width: 90%;
+      max-width: 520px;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    }
+    
+    .modal h2 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: var(--text-primary);
+    }
+    
+    .form-group {
+      margin-bottom: 16px;
+    }
+    
+    .form-group label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+    
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 5px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+      font-family: inherit;
+      transition: border-color 0.15s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group textarea:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+    }
+    
+    .form-group textarea {
+      min-height: 100px;
+      resize: vertical;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+      font-size: 13px;
+    }
+    
+    .form-group .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+    
+    .param-form {
+      margin-top: 12px;
+    }
+    
+    .param-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    
+    .param-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+      min-width: 100px;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    }
+    
+    .param-input {
+      flex: 1;
+      padding: 5px 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 14px;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      outline: none;
+    }
+    
+    .param-input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(9, 105, 218, 0.1);
+    }
+    
+    .preview-box {
+      margin-top: 16px;
+      padding: 12px;
+      background: rgba(9, 105, 218, 0.05);
+      border: 1px solid rgba(9, 105, 218, 0.3);
+      border-radius: 6px;
+    }
+    
+    .preview-box h4 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .preview-box pre {
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      line-height: 1.6;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    }
+    
+    .insert-result {
+      margin-top: 16px;
+      padding: 12px;
+      background: rgba(26, 127, 55, 0.05);
+      border: 1px solid rgba(26, 127, 55, 0.3);
+      border-radius: 6px;
+    }
+    
+    .insert-result h4 {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent-green);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    
+    .insert-result pre {
+      font-size: 13px;
+      color: var(--text-primary);
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: 'SF Mono', 'Monaco', 'Inconsolata', 'Fira Code', monospace;
+    }
+    
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-color);
+    }
+    
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    
+    .empty-state p {
+      font-size: 14px;
+      margin-bottom: 8px;
+    }
+    
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      z-index: 300;
+      animation: slideIn 0.2s ease;
+      border: 1px solid;
+    }
+    
+    .toast.success {
+      background: rgba(26, 127, 55, 0.1);
+      border-color: rgba(26, 127, 55, 0.3);
+      color: var(--accent-green);
+    }
+    
+    .toast.error {
+      background: rgba(207, 34, 46, 0.1);
+      border-color: rgba(207, 34, 46, 0.3);
+      color: var(--accent-red);
+    }
+    
+    @keyframes slideIn {
+      from {
+        transform: translateX(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📝 提示词模板库</h1>
+      <div class="header-actions">
+        <button class="btn btn-primary" onclick="openCreateModal()">
+          <span>＋</span>
+          <span>新建模板</span>
+        </button>
+      </div>
+    </div>
+    
+    <div class="toolbar">
+      <input type="text" class="search-box" id="searchInput" placeholder="搜索模板……">
+      <label class="filter-toggle">
+        <input type="checkbox" id="favFilter">
+        <span>☆ 仅看收藏</span>
+      </label>
+    </div>
+    
+    <div class="template-list" id="templateList">
+      <div class="empty-state">
+        <p>加载中…</p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 创建/编辑模板 Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal">
+      <h2 id="editModalTitle">新建模板</h2>
+      <div class="form-group">
+        <label>模板名称</label>
+        <input type="text" id="tmplName" placeholder="如：review">
+        <div class="hint">只允许字母、数字、下划线、连字符、中文</div>
+      </div>
+      <div class="form-group">
+        <label>模板正文（支持 $1 $2 位置参数）</label>
+        <textarea id="tmplBody" placeholder="请审查 $1，重点检查 $2。"></textarea>
+        <div class="hint">使用 $1、$2 等作为参数占位符</div>
+      </div>
+      <div class="form-group">
+        <label>描述（可选）</label>
+        <input type="text" id="tmplDesc" placeholder="简要说明模板用途">
+      </div>
+      
+      <div class="modal-actions">
+        <button class="btn" onclick="closeEditModal()">取消</button>
+        <button class="btn btn-primary" onclick="saveTemplate()">保存</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 参数填写 & 预览 Modal -->
+  <div class="modal-overlay" id="paramModal">
+    <div class="modal">
+      <h2>填写参数 - <span id="paramTmplName"></span></h2>
+      <div id="paramFields"></div>
+      <div class="preview-box" id="previewBox" style="display:none;">
+        <h4>预览</h4>
+        <pre id="previewText"></pre>
+      </div>
+      <div class="insert-result" id="insertResult" style="display:none;">
+        <h4>已插入输入框</h4>
+        <pre id="insertText"></pre>
+      </div>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeParamModal()">取消</button>
+        <button class="btn" onclick="updatePreview()">刷新预览</button>
+        <button class="btn btn-primary" onclick="insertToComposer()">插入输入框</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 删除确认 Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <h2>确认删除</h2>
+      <p style="margin: 16px 0; font-size: 14px; color: var(--text-secondary);">
+        确定要删除模板「<span id="deleteTmplName" style="color: var(--accent-red); font-weight: 600;"></span>」吗？此操作不可撤销。
+      </p>
+      <div class="modal-actions">
+        <button class="btn" onclick="closeDeleteModal()">取消</button>
+        <button class="btn btn-danger" onclick="confirmDelete()">确认删除</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let templates = [];
+    let currentEditName = null;
+    let currentParamTmpl = null;
+    let currentDeleteName = null;
+    
+    async function init() {
+      await loadTemplates();
+      
+      document.getElementById('searchInput').addEventListener('input', debounce(loadTemplates, 300));
+      document.getElementById('favFilter').addEventListener('change', loadTemplates);
+    }
+    
+    function debounce(fn, ms) {
+      let timer;
+      return function(...args) {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn.apply(this, args), ms);
+      };
+    }
+    
+    async function loadTemplates() {
+      const q = document.getElementById('searchInput').value;
+      const favOnly = document.getElementById('favFilter').checked;
+      
+      const url = q ? `/api/templates?q=${encodeURIComponent(q)}` : '/api/templates';
+      const resp = await fetch(url);
+      const data = await resp.json();
+      
+      if (data.success) {
+        templates = favOnly ? data.templates.filter(t => t.favorite) : data.templates;
+        renderTemplates();
+      }
+    }
+    
+    function renderTemplates() {
+      const list = document.getElementById('templateList');
+      
+      if (templates.length === 0) {
+        list.innerHTML = `
+          <div class="empty-state">
+            <p>暂无模板</p>
+            <p style="font-size: 13px;">点击「＋ 新建模板」创建第一个模板</p>
+          </div>`;
+        return;
+      }
+      
+      list.innerHTML = templates.map(t => `
+        <div class="template-card">
+          <div class="template-header">
+            <div class="template-info">
+              <div class="template-name">
+                ${escapeHtml(t.name)}
+                <span class="template-cmd">/${t.name}</span>
+              </div>
+              ${t.description ? `<div class="template-desc">${escapeHtml(t.description)}</div>` : ''}
+            </div>
+            <div class="template-actions">
+              <button class="star-btn ${t.favorite ? 'active' : ''}" onclick="toggleFavorite('${t.name}', ${!t.favorite})" title="${t.favorite ? '取消收藏' : '收藏'}">
+                ${t.favorite ? '★' : '☆'}
+              </button>
+              <button class="btn btn-sm btn-primary" onclick="openParamModal('${t.name}')">使用</button>
+              <div class="dropdown">
+                <button class="btn btn-sm" onclick="toggleDropdown(event, 'dd-${t.name}')">⋯</button>
+                <div class="dropdown-content" id="dd-${t.name}" style="display:none; position:absolute; right:0; top:100%; margin-top:4px; background:white; border:1px solid var(--border-color); border-radius:6px; box-shadow:0 8px 24px rgba(0,0,0,0.15); z-index:100; min-width:120px;">
+                  <div class="dropdown-item" onclick="openEditModal('${t.name}')" style="padding:8px 12px; cursor:pointer; font-size:14px;">✏️ 编辑</div>
+                  <div class="dropdown-item" onclick="openDeleteModal('${t.name}')" style="padding:8px 12px; cursor:pointer; font-size:14px; color:var(--accent-red);">🗑️ 删除</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="template-preview">${escapeHtml(t.body.substring(0, 150))}${t.body.length > 150 ? '…' : ''}</div>
+          ${t.params.length > 0 ? `
+            <div class="template-params">
+              ${t.params.map(p => `<span class="param-tag">$${p.index} ${escapeHtml(p.hint)}</span>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+    
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+    
+    function toggleDropdown(e, id) {
+      e.stopPropagation();
+      document.querySelectorAll('.dropdown-content').forEach(d => {
+        if (d.id !== id) d.style.display = 'none';
+      });
+      const el = document.getElementById(id);
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.dropdown-content').forEach(d => d.style.display = 'none');
+    });
+    
+    async function toggleFavorite(name, favorite) {
+      await fetch(`/api/templates/${name}/favorite`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ favorite })
+      });
+      loadTemplates();
+      showToast(favorite ? '已收藏' : '已取消收藏', 'success');
+    }
+    
+    function openCreateModal() {
+      currentEditName = null;
+      document.getElementById('editModalTitle').textContent = '新建模板';
+      document.getElementById('tmplName').value = '';
+      document.getElementById('tmplName').disabled = false;
+      document.getElementById('tmplBody').value = '';
+      document.getElementById('tmplDesc').value = '';
+      document.getElementById('editModal').classList.add('show');
+    }
+    
+    async function openEditModal(name) {
+      const resp = await fetch(`/api/templates/${name}`);
+      const data = await resp.json();
+      if (!data.success) { showToast(data.error, 'error'); return; }
+      
+      currentEditName = name;
+      document.getElementById('editModalTitle').textContent = '编辑模板';
+      document.getElementById('tmplName').value = data.template.name;
+      document.getElementById('tmplName').disabled = true;
+      document.getElementById('tmplBody').value = data.template.body;
+      document.getElementById('tmplDesc').value = data.template.description || '';
+      document.getElementById('editModal').classList.add('show');
+    }
+    
+    function closeEditModal() {
+      document.getElementById('editModal').classList.remove('show');
+    }
+    
+    async function saveTemplate() {
+      const name = document.getElementById('tmplName').value.trim();
+      const body = document.getElementById('tmplBody').value.trim();
+      const description = document.getElementById('tmplDesc').value.trim();
+      
+      if (!name) { showToast('请输入模板名称', 'error'); return; }
+      if (!body) { showToast('请输入模板正文', 'error'); return; }
+      
+      const resp = await fetch('/api/templates', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, body, description, overwrite: !!currentEditName })
+      });
+      const data = await resp.json();
+      
+      if (data.success) {
+        closeEditModal();
+        loadTemplates();
+        showToast(currentEditName ? '模板已更新' : '模板已创建', 'success');
+      } else {
+        if (resp.status === 409) {
+          if (confirm(data.error)) {
+            const resp2 = await fetch('/api/templates', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ name, body, description, overwrite: true })
+            });
+            const data2 = await resp2.json();
+            if (data2.success) {
+              closeEditModal();
+              loadTemplates();
+              showToast('模板已覆盖更新', 'success');
+            }
+          }
+        } else {
+          showToast(data.error, 'error');
+        }
+      }
+    }
+    
+    async function openParamModal(name) {
+      const resp = await fetch(`/api/templates/${name}`);
+      const data = await resp.json();
+      if (!data.success) { showToast(data.error, 'error'); return; }
+      
+      currentParamTmpl = data.template;
+      document.getElementById('paramTmplName').textContent = name;
+      document.getElementById('previewBox').style.display = 'none';
+      document.getElementById('insertResult').style.display = 'none';
+      
+      const fields = document.getElementById('paramFields');
+      if (data.template.params.length === 0) {
+        fields.innerHTML = '<p style="color: var(--text-muted); font-size: 14px;">此模板没有参数，可直接插入。</p>';
+      } else {
+        fields.innerHTML = data.template.params.map(p => `
+          <div class="param-form">
+            <div class="param-row">
+              <span class="param-label">$${p.index} ${escapeHtml(p.hint)}</span>
+              <input type="text" class="param-input" data-index="${p.index}" placeholder="请输入${escapeHtml(p.hint)}" oninput="updatePreview()">
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      document.getElementById('paramModal').classList.add('show');
+    }
+    
+    function closeParamModal() {
+      document.getElementById('paramModal').classList.remove('show');
+    }
+    
+    function getParamArgs() {
+      const inputs = document.querySelectorAll('.param-input');
+      const args = [];
+      inputs.forEach(inp => {
+        args[parseInt(inp.dataset.index) - 1] = inp.value;
+      });
+      for (let i = 0; i < (currentParamTmpl ? currentParamTmpl.params.length : 0); i++) {
+        if (args[i] === undefined) args[i] = '';
+      }
+      return args;
+    }
+    
+    async function updatePreview() {
+      if (!currentParamTmpl) return;
+      const args = getParamArgs();
+      
+      let preview = currentParamTmpl.body;
+      currentParamTmpl.params.forEach((p, i) => {
+        const val = args[i] || `[${p.hint}]`;
+        const regex = new RegExp(`\\$${p.index}[a-zA-Z_\\u4e00-\\u9fa5]*`, 'g');
+        preview = preview.replace(regex, val);
+      });
+      
+      document.getElementById('previewBox').style.display = 'block';
+      document.getElementById('previewText').textContent = preview;
+    }
+    
+    async function insertToComposer() {
+      if (!currentParamTmpl) return;
+      const args = getParamArgs();
+      
+      const emptyParams = currentParamTmpl.params.filter((p, i) => !args[i]);
+      if (emptyParams.length > 0) {
+        document.querySelectorAll('.param-input').forEach(inp => {
+          const idx = parseInt(inp.dataset.index) - 1;
+          if (!args[idx]) {
+            inp.style.borderColor = 'var(--accent-red)';
+          } else {
+            inp.style.borderColor = 'var(--border-color)';
+          }
+        });
+        showToast('请填写所有必填参数', 'error');
+        return;
+      }
+      
+      const resp = await fetch(`/api/templates/${currentParamTmpl.name}/expand`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ args })
+      });
+      const data = await resp.json();
+      
+      if (data.success) {
+        document.getElementById('insertResult').style.display = 'block';
+        document.getElementById('insertText').textContent = data.expanded;
+        showToast('已插入输入框（可编辑，不自动发送）', 'success');
+        window.__lastInserted = data.expanded;
+      } else {
+        showToast(data.error, 'error');
+      }
+    }
+    
+    function openDeleteModal(name) {
+      currentDeleteName = name;
+      document.getElementById('deleteTmplName').textContent = name;
+      document.getElementById('deleteModal').classList.add('show');
+    }
+    
+    function closeDeleteModal() {
+      document.getElementById('deleteModal').classList.remove('show');
+    }
+    
+    async function confirmDelete() {
+      if (!currentDeleteName) return;
+      const resp = await fetch(`/api/templates/${currentDeleteName}`, { method: 'DELETE' });
+      const data = await resp.json();
+      if (data.success) {
+        closeDeleteModal();
+        loadTemplates();
+        showToast('模板已删除', 'success');
+      } else {
+        showToast(data.error, 'error');
+      }
+    }
+    
+    function showToast(msg, type) {
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.textContent = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+    
+    init();
+  </script>
+</body>
+</html>
