@@ -96,6 +96,7 @@ import type {
 import { FooterDataProvider, type ReadonlyFooterDataProvider } from "../../core/footer-data-provider.ts";
 import { configureHttpDispatcher, formatHttpIdleTimeoutMs } from "../../core/http-dispatcher.ts";
 import { type AppKeybinding, KeybindingsManager } from "../../core/keybindings.ts";
+import { isMarkdownExportPath } from "../../core/markdown-format.ts";
 import { createCompactionSummaryMessage, createCustomMessage } from "../../core/messages.ts";
 import {
 	defaultModelPerProvider,
@@ -6712,7 +6713,7 @@ export class InteractiveMode {
 			if (outputPath?.endsWith(".jsonl")) {
 				const filePath = this.session.exportToJsonl(outputPath);
 				this.showStatus(`Session exported to: ${filePath}`);
-			} else if (outputPath?.toLowerCase().endsWith(".md")) {
+			} else if (outputPath !== undefined && isMarkdownExportPath(outputPath)) {
 				const filePath = this.session.exportToMarkdown(outputPath);
 				this.showStatus(`Session exported to: ${filePath}`);
 			} else {
