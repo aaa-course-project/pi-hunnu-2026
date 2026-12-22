@@ -1,4 +1,4 @@
-import { obj, str, num, unknown } from "@earendil-works/pi-schema";
+import { num, obj, str, unknown } from "@earendil-works/pi-schema";
 import { method, param, remote, sessionHost, unsafe } from "@p2/app/v1";
 import type { RollbackDiffResult, RollbackSummary, RollbackUndoResult } from "./core.ts";
 

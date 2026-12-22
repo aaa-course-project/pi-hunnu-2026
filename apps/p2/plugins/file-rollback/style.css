@@ -1,0 +1,26 @@
+.file-rollback-card,
+.file-rollback-card > div {
+	display: grid;
+	gap: var(--s3);
+}
+.file-rollback-card > div > div,
+.file-rollback-card > div > div > div {
+	display: flex;
+	gap: var(--s2);
+	flex-wrap: wrap;
+	align-items: center;
+}
+.file-rollback-card code,
+.file-rollback-card pre {
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+.file-rollback-card pre {
+	background: var(--hover);
+	padding: var(--s2);
+	max-height: 35vh;
+	overflow: auto;
+}
+.file-rollback-card button {
+	min-height: var(--row);
+}

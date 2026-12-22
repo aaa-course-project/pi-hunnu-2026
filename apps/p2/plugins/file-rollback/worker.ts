@@ -6,23 +6,9 @@ import {
 	LiveDoc,
 	ToolTask,
 } from "@earendil-works/pi-durable";
-import {
-	canSend,
-	contribute,
-	defineFacet,
-	followNative,
-	forbidden,
-	local,
-	type Subscribable,
-} from "@p2/app/v1";
+import { canSend, contribute, defineFacet, followNative, forbidden, local, type Subscribable } from "@p2/app/v1";
 import { durableContext } from "@p2/app/v1/node";
-import {
-	conversationEnvironment,
-	Extensions,
-	harnessOf,
-	isTopLevel,
-	workerOf,
-} from "@p2/app/v1/worker";
+import { conversationEnvironment, Extensions, harnessOf, isTopLevel, workerOf } from "@p2/app/v1/worker";
 import { FileRollback } from "./contract.ts";
 import { isSupportedRollbackTool, TurnFileRollbackTracker } from "./core.ts";
 import { createNodeRollbackFsAdapter } from "./node-fs.ts";
