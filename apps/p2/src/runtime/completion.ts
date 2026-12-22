@@ -13,7 +13,7 @@ const PATH_DELIMITERS = new Set([" ", "\t", '"', "'", "="]);
 // Opening wrappers that may precede a path in prose, mapped to their closing counterpart.
 const PATH_WRAPPERS: Record<string, string> = { "(": ")", "[": "]", "{": "}", "<": ">", "`": "`" };
 
-export type CompletionItem = { value: string; label: string; description?: string };
+export type CompletionItem = { value: string; label: string; description?: string; group?: string };
 
 /**
  * Chat mode's agent mention as a whole token (plugins/chat-mode/contract.ts `mentionPattern`): `@pi`, or the agent's

@@ -3,7 +3,7 @@ import type { ComponentType, ReactNode } from "react";
 import type { ToolActivity } from "../web/activity/model.ts";
 import type { Route } from "../web/navigation.ts";
 import { defineFacet, type Host, keyedRegistry, serveKeyed } from "./chord.ts";
-import { ComposerExpanders } from "./composer.ts";
+import { AtCompletionSources, ComposerExpanders } from "./composer.ts";
 
 /** React components by slot name ("app", "sidebar", "main"), contributed by web facets. */
 export const Slots = keyedRegistry<ComponentType<{ children?: ReactNode }>>("p2.web-slots");
@@ -103,6 +103,7 @@ export const CommandSearches = keyedRegistry<CommandSearch>("p2.web-command-sear
 export const webCoreFacet = defineFacet((host) => {
 	serveKeyed(host, Slots);
 	serveKeyed(host, ComposerExpanders);
+	serveKeyed(host, AtCompletionSources);
 	serveKeyed(host, ToolActivities);
 	serveKeyed(host, SettingsSections);
 	serveKeyed(host, Commands);

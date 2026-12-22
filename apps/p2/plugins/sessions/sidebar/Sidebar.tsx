@@ -15,6 +15,7 @@ import {
 	PiLogo,
 	Sidebar,
 	SideNavigation,
+	SlotList,
 	ThemeButton,
 	useLinkHref,
 } from "@p2/app/v1/web";
@@ -350,6 +351,8 @@ export const SidebarView = memo(function SidebarView({
 						label="New session"
 					/>
 				</SideNavigation.Item>
+				{/* The owner's rows after "New session" (the `sidebar-after-new:<name>` slots, e.g. project plans). */}
+				<SlotList prefix="sidebar-after-new" />
 			</SideNavigation.List>
 			{sections.map((section) => (
 				<RollupGroup key={section.key} section={section} rows={actions} actions={headings} />

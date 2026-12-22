@@ -1,0 +1,198 @@
+/* Project plans panel (plugins/todo): the filter tabs and "新建计划" row, the plan rows with their subtasks, and the
+   small inline forms and confirmations. Colours and spacing come from the page's tokens (src/web/style.css). */
+.todo-hint {
+	margin-top: var(--s2);
+}
+.todo-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: var(--s2);
+}
+.todo-bar-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--s3);
+}
+.todo-error {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--s1) var(--s3);
+	margin-top: var(--s3);
+}
+.todo-error > .notice {
+	flex: 1 1 200px;
+}
+.todo-create {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s3);
+	margin-top: var(--s3);
+	padding: var(--s3);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+}
+.todo-create .todo-new-tasks {
+	min-height: 72px;
+}
+.todo-list {
+	display: flex;
+	flex-direction: column;
+	margin: var(--s3) 0 0;
+	padding: 0;
+	list-style: none;
+}
+.todo-list > .empty-note {
+	list-style: none;
+}
+.todo-plan {
+	padding: var(--s2) 0;
+	border-top: 1px solid var(--line);
+}
+.todo-plan:first-child {
+	border-top: 0;
+}
+.todo-plan-row {
+	display: flex;
+	align-items: center;
+	gap: var(--s1);
+	min-height: var(--control-sm);
+}
+.todo-toggle,
+.todo-more {
+	flex: none;
+	width: var(--control-sm);
+	height: var(--control-sm);
+}
+.todo-toggle svg {
+	transition: rotate 0.12s ease;
+}
+.todo-toggle[aria-expanded="true"] svg {
+	rotate: 90deg;
+}
+.todo-plan-title {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	font-size: var(--fs-md);
+	font-weight: var(--fw-medium);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.todo-plan.completed .todo-plan-title {
+	color: var(--muted);
+}
+.todo-progress {
+	flex: none;
+	color: var(--muted);
+	font-size: var(--fs-sm);
+	font-variant-numeric: tabular-nums;
+}
+.todo-tasks {
+	display: flex;
+	flex-direction: column;
+	margin: 0;
+	padding: 0 0 0 calc(var(--control-sm) + var(--s1));
+	list-style: none;
+}
+.todo-task {
+	display: flex;
+	align-items: center;
+	gap: var(--s2);
+	min-height: var(--control-sm);
+}
+.todo-check {
+	flex: none;
+	width: 16px;
+	height: 16px;
+	margin: 0;
+}
+.todo-task-title {
+	flex: 1;
+	min-width: 0;
+	overflow-wrap: anywhere;
+	font-size: var(--fs-sm);
+}
+.todo-task.done .todo-task-title {
+	color: var(--muted);
+	text-decoration: line-through;
+	text-decoration-color: var(--faint);
+}
+.todo-rename {
+	flex: 1;
+	min-width: 0;
+}
+.todo-rename .input {
+	height: var(--control-sm);
+}
+.todo-add {
+	margin-left: calc(var(--control-sm) + var(--s1));
+}
+.todo-add-task {
+	margin: var(--s2) 0 var(--s2) calc(var(--control-sm) + var(--s1));
+}
+.todo-add-task .input {
+	height: var(--control-sm);
+}
+.todo-confirm {
+	display: flex;
+	flex-direction: column;
+	gap: var(--s1);
+	margin: var(--s2) 0;
+	margin-left: calc(var(--control-sm) + var(--s1));
+	padding: var(--s2) var(--s3);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	font-size: var(--fs-sm);
+}
+.todo-confirm > .inline-form {
+	flex-wrap: wrap;
+	gap: var(--s1) var(--s3);
+}
+.todo-plan-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--s2);
+	margin: var(--s2) 0 var(--s1) calc(var(--control-sm) + var(--s1));
+}
+.todo-plan-actions .button {
+	min-height: var(--control-sm);
+	padding: 0 var(--s3);
+}
+.todo-completed-note {
+	margin: var(--s2) 0 0 calc(var(--control-sm) + var(--s1));
+}
+
+/* The "⋯" menu of a plan or a subtask (Elanor's menu popup, sized like the composer's options menu). */
+.todo-menu {
+	z-index: 30;
+}
+.todo-menu-popup {
+	min-width: 128px;
+	padding: var(--s1);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--bg);
+	box-shadow: none;
+}
+.todo-menu-popup [role="menuitem"] {
+	display: flex;
+	align-items: center;
+	min-height: var(--control-sm);
+	padding: 0 var(--s2);
+	border-radius: var(--radius);
+	color: var(--text);
+	font-size: var(--fs-sm);
+	white-space: nowrap;
+}
+.todo-menu-popup [role="menuitem"]:hover,
+.todo-menu-popup [role="menuitem"][data-highlighted] {
+	background: var(--hover);
+}
+@media (pointer: coarse) {
+	.todo-menu-popup [role="menuitem"] {
+		min-height: var(--row);
+	}
+}
