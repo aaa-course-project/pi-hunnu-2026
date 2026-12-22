@@ -1,9 +1,20 @@
 import { BACKGROUND_CONTEXT, contribute, defineFacet, liveIn } from "@p2/app/v1";
-import { Slots, useObject, useOwner, useReadable, useRoute } from "@p2/app/v1/web";
+import {
+	closeLayers,
+	openLayer,
+	Sheet,
+	Slots,
+	useObject,
+	useOwner,
+	useReadable,
+	useRoute,
+	useSheet,
+} from "@p2/app/v1/web";
 import { useCallback, useEffect, useState } from "react";
 import { FileRollback } from "./contract.ts";
 import type { RollbackDiffResult, RollbackFileView, RollbackSummary } from "./core.ts";
 
+import "./style.css";
 function statusText(file: RollbackFileView): string {
 	switch (file.status) {
 		case "ready":
@@ -19,14 +30,12 @@ function statusText(file: RollbackFileView): string {
 
 function FileRollbackBar() {
 	const route = useRoute();
+	const open = useSheet("file-rollback");
 	const owner = useOwner();
 	const session = route.session;
 	const conversation = route.conversation ?? 1;
 
-	const rollbackObj = useObject(
-		FileRollback,
-		session && owner ? { session, conversation } : undefined,
-	);
+	const rollbackObj = useObject(FileRollback, session && owner ? { session, conversation } : undefined);
 	const rollback = liveIn(rollbackObj, "owner");
 	const version = useReadable(rollback?.version);
 
@@ -38,18 +47,18 @@ function FileRollbackBar() {
 	const [feedback, setFeedback] = useState<{ kind: "info" | "error"; text: string } | null>(null);
 
 	const refreshSummary = useCallback(async () => {
-		if (!rollback) return;
+		if (!rollback || version === undefined) return;
 		try {
 			const next = await rollback.summary({}, BACKGROUND_CONTEXT);
 			setSummary(next);
 		} catch {
 			// Ignore transient disconnects while worker reconnects.
 		}
-	}, [rollback]);
+	}, [rollback, version]);
 
 	useEffect(() => {
 		void refreshSummary();
-	}, [refreshSummary, version]);
+	}, [refreshSummary]);
 
 	const handleInspect = async (path: string) => {
 		if (!rollback) return;
@@ -140,205 +149,106 @@ function FileRollbackBar() {
 	if (!session || !owner || !summary || summary.files.length === 0) return null;
 
 	return (
-		<div
-			className="file-rollback-card"
-			style={{
-				marginBottom: "8px",
-				padding: "10px 12px",
-				borderRadius: "10px",
-				border: "1px solid var(--border-subtle, rgba(128,128,128,0.28))",
-				background: "var(--surface-raised, rgba(128,128,128,0.06))",
-				fontSize: "13px",
-			}}
-		>
-			<div
-				style={{
-					display: "flex",
-					alignItems: "center",
-					justifyContent: "space-between",
-					marginBottom: "6px",
-					fontWeight: 600,
-				}}
+		<>
+			<button
+				className="chip rollback-chip"
+				type="button"
+				onClick={() => openLayer({ kind: "sheet", name: "file-rollback" })}
 			>
-				<span>本轮修改 · {summary.files.length} 个文件</span>
-				<button
-					type="button"
-					onClick={() => void refreshSummary()}
-					style={{
-						fontSize: "12px",
-						padding: "2px 8px",
-						borderRadius: "6px",
-						border: "1px solid var(--border-subtle, rgba(128,128,128,0.3))",
-						background: "transparent",
-						cursor: "pointer",
-					}}
-				>
-					刷新状态
-				</button>
-			</div>
-
-			<div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-				{summary.files.map((file) => {
-					const badge = statusText(file);
-					const isBusy = busyPath === file.relativePath;
-					return (
-						<div
-							key={file.relativePath}
-							style={{
-								display: "flex",
-								alignItems: "center",
-								justifyContent: "space-between",
-								gap: "8px",
-								flexWrap: "wrap",
-							}}
-						>
-							<div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
-								<code style={{ fontFamily: "monospace" }}>{file.relativePath}</code>
-								{badge && (
-									<span
-										style={{
-											fontSize: "12px",
-											opacity: 0.8,
-											color: file.status === "conflict" ? "var(--danger, #c93b3b)" : undefined,
-										}}
-									>
-										{badge}
-									</span>
-								)}
-							</div>
-							<div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-								<button
-									type="button"
-									disabled={isBusy}
-									onClick={() => void handleInspect(file.relativePath)}
-									style={{
-										fontSize: "12px",
-										padding: "2px 8px",
-										borderRadius: "6px",
-										border: "1px solid var(--border-subtle, rgba(128,128,128,0.3))",
-										background: "transparent",
-										cursor: "pointer",
-									}}
-								>
-									{expandedPath === file.relativePath && confirmPath !== file.relativePath
-										? "收起差异"
-										: "查看差异"}
-								</button>
-								{file.status === "ready" && (
-									<button
-										type="button"
-										disabled={isBusy}
-										onClick={() => void handleRequestUndo(file.relativePath)}
-										style={{
-											fontSize: "12px",
-											padding: "2px 8px",
-											borderRadius: "6px",
-											border: "1px solid var(--border-strong, rgba(128,128,128,0.45))",
-											background: "transparent",
-											cursor: "pointer",
-											fontWeight: 500,
-										}}
-									>
-										撤销此文件
-									</button>
-								)}
-							</div>
+				本轮修改 ({summary.files.length})
+			</button>
+			{open && (
+				<Sheet title="文件审查与回滚" onClose={closeLayers}>
+					<div className="file-rollback-card">
+						<div>
+							<span>本轮修改 · {summary.files.length} 个文件</span>
+							<button className="text-action" type="button" onClick={() => void refreshSummary()}>
+								刷新状态
+							</button>
 						</div>
-					);
-				})}
-			</div>
 
-			{feedback && (
-				<div
-					style={{
-						marginTop: "8px",
-						padding: "6px 8px",
-						borderRadius: "6px",
-						fontSize: "12px",
-						color: feedback.kind === "error" ? "var(--danger, #c93b3b)" : undefined,
-						background: "rgba(128,128,128,0.08)",
-					}}
-				>
-					{feedback.text}
-				</div>
-			)}
+						<div>
+							{summary.files.map((file) => {
+								const badge = statusText(file);
+								const isBusy = busyPath === file.relativePath;
+								return (
+									<div key={file.relativePath}>
+										<div>
+											<code>{file.relativePath}</code>
+											{badge && <span>{badge}</span>}
+										</div>
+										<div>
+											<button
+												className="text-action"
+												type="button"
+												disabled={isBusy}
+												onClick={() => void handleInspect(file.relativePath)}
+											>
+												{expandedPath === file.relativePath && confirmPath !== file.relativePath
+													? "收起差异"
+													: "查看差异"}
+											</button>
+											{file.status === "ready" && (
+												<button
+													className="text-action"
+													type="button"
+													disabled={isBusy}
+													onClick={() => void handleRequestUndo(file.relativePath)}
+												>
+													撤销此文件
+												</button>
+											)}
+										</div>
+									</div>
+								);
+							})}
+						</div>
 
-			{expandedPath && diffResult && (
-				<div
-					style={{
-						marginTop: "8px",
-						padding: "8px",
-						borderRadius: "8px",
-						border: "1px solid var(--border-subtle, rgba(128,128,128,0.28))",
-						background: "var(--surface-sunken, rgba(0,0,0,0.04))",
-					}}
-				>
-					<div style={{ fontSize: "12px", fontWeight: 600, marginBottom: "4px" }}>
-						{confirmPath === expandedPath
-							? `确认撤销：${expandedPath}（将恢复到本轮前原始字节）`
-							: `差异预览：${expandedPath}`}
+						{feedback && <div>{feedback.text}</div>}
+
+						{expandedPath && diffResult && (
+							<div>
+								<div>
+									{confirmPath === expandedPath
+										? `确认撤销：${expandedPath}（将恢复到本轮前原始字节）`
+										: `差异预览：${expandedPath}`}
+								</div>
+								{diffResult.reason && <div>{diffResult.reason}</div>}
+								<pre>
+									{confirmPath === expandedPath
+										? (diffResult.undoDiff ?? diffResult.turnDiff ?? "")
+										: (diffResult.turnDiff ?? "")}
+								</pre>
+								{confirmPath === expandedPath && diffResult.canUndo && (
+									<div>
+										<button
+											className="text-action"
+											type="button"
+											disabled={busyPath === expandedPath}
+											onClick={() => void handleConfirmUndo(expandedPath)}
+										>
+											确认撤销
+										</button>
+										<button className="text-action" type="button" onClick={() => setConfirmPath(null)}>
+											取消
+										</button>
+									</div>
+								)}
+							</div>
+						)}
 					</div>
-					{diffResult.reason && (
-						<div style={{ fontSize: "12px", marginBottom: "6px", opacity: 0.85 }}>
-							{diffResult.reason}
-						</div>
-					)}
-					<pre
-						style={{
-							margin: 0,
-							maxHeight: "220px",
-							overflow: "auto",
-							fontSize: "12px",
-							lineHeight: 1.45,
-							whiteSpace: "pre-wrap",
-							wordBreak: "break-word",
-						}}
-					>
-						{confirmPath === expandedPath
-							? (diffResult.undoDiff ?? diffResult.turnDiff ?? "")
-							: (diffResult.turnDiff ?? "")}
-					</pre>
-					{confirmPath === expandedPath && diffResult.canUndo && (
-						<div style={{ display: "flex", gap: "8px", marginTop: "8px" }}>
-							<button
-								type="button"
-								disabled={busyPath === expandedPath}
-								onClick={() => void handleConfirmUndo(expandedPath)}
-								style={{
-									fontSize: "12px",
-									padding: "4px 10px",
-									borderRadius: "6px",
-									border: "1px solid var(--border-strong, rgba(128,128,128,0.5))",
-									cursor: "pointer",
-									fontWeight: 600,
-								}}
-							>
-								确认撤销
-							</button>
-							<button
-								type="button"
-								onClick={() => setConfirmPath(null)}
-								style={{
-									fontSize: "12px",
-									padding: "4px 10px",
-									borderRadius: "6px",
-									border: "1px solid var(--border-subtle, rgba(128,128,128,0.3))",
-									background: "transparent",
-									cursor: "pointer",
-								}}
-							>
-								取消
-							</button>
-						</div>
-					)}
-				</div>
+				</Sheet>
 			)}
-		</div>
+		</>
 	);
 }
 
+function RollbackEntry() {
+	const { session, conversation } = useRoute();
+	return session ? <FileRollbackBar key={`${session}:${conversation}`} /> : null;
+}
 export default defineFacet((host) => {
 	contribute(host, "p2.web-file-rollback", (self) => {
-		self.contribute(Slots, { "composer-file-rollback": FileRollbackBar });
+		self.contribute(Slots, { "composer:file-rollback": RollbackEntry });
 	});
 });

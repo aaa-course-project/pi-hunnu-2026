@@ -107,6 +107,7 @@ function TodoPanel({ project }: { project: string | undefined }) {
 	const [actionError, setActionError] = useState<string>();
 	const [creating, setCreating] = useState(false);
 	const [newTitle, setNewTitle] = useState("");
+	const blankTitle = newTitle.length > 0 && !newTitle.trim();
 	const [newTasks, setNewTasks] = useState("");
 
 	const versionOf = (current: Live): number => {
@@ -247,6 +248,7 @@ function TodoPanel({ project }: { project: string | undefined }) {
 							<input
 								className="input"
 								value={newTitle}
+								aria-invalid={blankTitle}
 								onChange={(event) => setNewTitle(event.target.value)}
 								placeholder="计划标题"
 								aria-label="计划标题"
@@ -255,6 +257,11 @@ function TodoPanel({ project }: { project: string | undefined }) {
 								// biome-ignore lint/a11y/noAutofocus: the new-plan form opens for typing its title.
 								autoFocus
 							/>
+							{blankTitle && (
+								<span className="notice error" role="alert">
+									计划标题不能只包含空格，请输入标题。
+								</span>
+							)}
 							<textarea
 								className="input todo-new-tasks"
 								value={newTasks}
