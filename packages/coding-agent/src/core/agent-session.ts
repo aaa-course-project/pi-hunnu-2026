@@ -82,6 +82,7 @@ import {
 import { DEFAULT_THINKING_LEVEL, THINKING_LEVEL_OPTIONS } from "./defaults.ts";
 import { exportSessionToHtml, type ToolHtmlRenderer } from "./export-html/index.ts";
 import { createToolHtmlRenderer } from "./export-html/tool-renderer.ts";
+import { exportSessionToMarkdown } from "./export-markdown.ts";
 import {
 	type AgentActivityOutcome,
 	type BoundaryContextPreview,
@@ -4494,6 +4495,15 @@ export class AgentSession {
 	 */
 	exportToJsonl(outputPath?: string): string {
 		return exportSessionToJsonl(this.sessionManager, outputPath);
+	}
+
+	/**
+	 * Export the current session branch to a Markdown file.
+	 * @param outputPath Target file path. Relative paths resolve against cwd.
+	 * @returns The resolved output file path.
+	 */
+	exportToMarkdown(outputPath: string): string {
+		return exportSessionToMarkdown(this.sessionManager, outputPath);
 	}
 
 	/**

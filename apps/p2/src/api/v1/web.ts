@@ -1,5 +1,13 @@
 // p2's plugin API, version 1, for web facets (`@p2/app/v1/web`): the browser runtime (objects as React hooks, slots,
 // sheets, navigation) and the shared components and stores of p2's page (chat, drawer, viewers, icons).
+
+// The Markdown export formatter shared with the CLI exporters (packages/coding-agent/src/core/markdown-format.ts).
+export {
+	formatMarkdownExport,
+	isMarkdownExportPath,
+	type MarkdownExportBlock,
+	type MarkdownFormatOptions,
+} from "../../../../../packages/coding-agent/src/core/markdown-format.ts";
 export * from "../../runtime/web.tsx";
 export * from "../../web/AppLayout.tsx";
 export * from "../../web/activity/api.ts";
