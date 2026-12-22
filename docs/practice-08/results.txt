@@ -1,0 +1,136 @@
+01d08f89190e54244af2a103202f75f542d92df5
+--- fin3 ---
+RPC 项目计划（全部） 1. 登录开发  [进行中] 0/2
+RPC 计划「登录开发」 0/2 1. □ 页面
+RPC □ 页面（登录开发） 2. 标为已完成
+RPC ☑ 页面（登录开发） 5. 返回
+RPC 计划「登录开发」 1/2 8. 返回
+RPC 项目计划（全部） 4. 退出
+RPC 项目计划（全部） 1. 登录开发  [进行中] 1/2
+RPC 计划「登录开发」 1/2 1. ☑ 页面（已完成）
+RPC ☑ 页面（登录开发） 2. 标为未完成
+RPC □ 页面（登录开发） 5. 返回
+RPC 计划「登录开发」 0/2 8. 返回
+RPC 项目计划（全部） 4. 退出
+@Login.vue
+Echo: @Login.vue
+bash {"command":"pwd"} false
+powershell {"command":"Get-Location"} false
+powershell {"command":"Get-Location"}
+powershell Get-Location
+/review Login.vue performance Review Login.vue for performance
+/check Login.vue speed Check speed in Login.vue
+duplicate Review $1 for $2
+download 会话导出.md true ## 用户
+  status: 'undone',
+  bytesRestored: 44
+  status: 'conflict',
+--- fin4 ---
+files 2
+  status: 'undone',
+  bytesRestored: 44
+ routeB
+ 8156602cdea226c6d48f5a74ca913f51dab05652 8156602cdea226c6d48f5a74ca913f51dab05652
+      Tests  17 passed (17)
+--- fin1 ---
+✔ decisions survive a server restart without restoring permission or crossing sessions (6109.231ms)
+✔ same command in distinct sessions: reject stale decisions and cancel independently (123661.7974ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 138098.6202
+--- fin6 ---
+✔ bash: the owner can deny and then approve a separate deletion (15152.3449ms)
+✔ powershell: the owner can deny and then approve a separate deletion (16034.1999ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 33053.1576
+--- fin5 ---
+/review Login.vue performance Review Login.vue for performance
+/check Login.vue speed Check speed in Login.vue
+jsonl [
+# Pi 会话导出
+# Pi 会话导出
+<!DOCTYPE html>
+a.html 2648 0
+final08.html 1591 0
+long 120 true
+--- fin2 ---
+  ✔ merges multiple edits in one turn and restores only the chosen file byte-for-byte (45.5346ms)
+  ✔ detects external/cross-end modifications and refuses restore with 0 writes (38.2462ms)
+  ✔ marks newly created files display-only and skips binary / out-of-workspace files (11.728ms)
+  ✔ wires CLI extension /checkpoints and /undo with cancel regression & conflict protection (56.0285ms)
+  ✔ discovers file-rollback as a standalone P2 plugin with worker and web facets (4.1665ms)
+✔ file-rollback shared core & dual-end acceptance (156.8063ms)
+  ✔ pages to the start of the transcript, de-duplicates and returns session order (1.3773ms)
+  ✔ does not include entries that arrive after the export started (0.1677ms)
+  ✔ de-duplicates pages that repeat an entry ID (0.1001ms)
+  ✔ maps durable entries to blocks: person text from data, no thinking, tool calls and results (0.3341ms)
+  ✔ keeps 120 numbered durable messages in order (0.4704ms)
+✔ markdown-export p2 entries (3.1163ms)
+✖ bash: the owner can deny and then approve a separate deletion (50122.4821ms)
+✖ powershell: the owner can deny and then approve a separate deletion (43953.6777ms)
+✔ pi's argument parsing and substitution (1.5149ms)
+✔ templates: pi's file format; expansion of templates and skill blocks (5.0665ms)
+✔ loader: global then project templates, invalid ones skipped, every skill invocable (27.1299ms)
+✔ PromptResources on the worker: participants only, live templates, expand with skills (4422.6311ms)
+✔ TUI: a skill invocation shows pi's collapsed skill block, then the user's text (16.3555ms)
+✔ TUI: templates and skills join slash completion after commands, and expand through the worker (46.4694ms)
+﹣ real worker: /template and /skill: typed in the TUI editor are expanded and sent; the skill block shows collapsed (0.1299ms) # SKIP
+  ✔ reads and writes the project's file, refuses stale versions and keeps completed plans read-only (2043.2207ms)
+  ✔ reports a project that projects.json does not name (11.1101ms)
+✔ project plans on the server (3495.2495ms)
+  ✔ opens the panel from the sidebar row and closes it from the row again (179.7819ms)
+  ✔ creates, edits, completes, filters, reopens and deletes plans (352.9157ms)
+  ✔ shows a stale-version error, refreshes, and deletes after confirmation (211.2025ms)
+  ✔ offers the project's plans in @ completion and inserts a whole-plan reference (155.6479ms)
+✔ project plans in the web sidebar (5173.5546ms)
+  ✔ creates a plan with subtasks, normalizing titles, and stores it in .pi/todo.json (10.2527ms)
+  ✔ refuses empty and overlong titles, and unknown plans or tasks (10.0662ms)
+  ✔ refuses a stale expected version instead of overwriting the file (24.2011ms)
+  ✔ tracks progress through subtask check-offs and renames (45.0386ms)
+  ✔ completes a plan with or without checking the remaining tasks, reopens it, and guards its tasks (38.622ms)
+  ✔ lets an empty plan be completed by hand (8.8158ms)
+  ✔ deletes a plan and its tasks by id (20.8481ms)
+  ✔ formats references: a whole plan with progress and list, a single task with its plan's name (19.4115ms)
+  ✔ filters plans and counts each filter (17.2201ms)
+  ✔ builds @ completion items: active plans first, title matches, both kinds, capped (8.9369ms)
+  ✔ finds a project root from a directory inside it, and reads an empty file as no plans (2.1543ms)
+  ✔ refuses a malformed file with a readable error and keeps it untouched (13.6715ms)
+✔ project plans (todo core) (229.244ms)
+✔ project templates reject stale writes and paths outside the project (2052.5457ms)
+✔ owner corrects a blank plan, undoes an edit and inserts a project template (7940.7353ms)
+ℹ tests 39
+ℹ suites 5
+ℹ pass 36
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 129672.125
+✖ failing tests:
+✖ bash: the owner can deny and then approve a separate deletion (50122.4821ms)
+  Error: timed out waiting for !document.querySelector('.approval-history')
+✖ powershell: the owner can deny and then approve a separate deletion (43953.6777ms)
+  Error: timed out waiting for !document.querySelector('.approval-history')
+--- fin7 ---
+✔ project templates reject stale writes and paths outside the project (2187.7119ms)
+CLI reads P2 template Review Login.vue for performance
+✔ owner corrects a blank plan, undoes an edit and inserts a project template (8270.5537ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12287.7416
