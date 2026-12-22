@@ -1,0 +1,115 @@
+.command-approval,
+.approval-summary {
+	margin-top: var(--s2);
+	font-size: var(--fs-sm);
+	color: var(--muted);
+	overflow-wrap: anywhere;
+}
+.command-approval {
+	padding: var(--s4);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	background: var(--bg);
+}
+.command-approval strong,
+.approval-actions {
+	display: flex;
+	align-items: center;
+	gap: var(--s2);
+	color: var(--text);
+}
+.command-approval strong {
+	font-size: var(--fs-md);
+	font-weight: var(--fw-strong);
+}
+.command-approval p {
+	margin: var(--s2) 0;
+}
+.command-approval pre {
+	margin: var(--s3) 0;
+	padding: var(--s3);
+	border-radius: var(--radius);
+	background: var(--hover);
+	color: var(--text);
+	white-space: pre-wrap;
+	user-select: text;
+}
+.command-approval code,
+.approval-summary code {
+	font: var(--fs-code) var(--mono);
+	overflow-wrap: anywhere;
+}
+.approval-directory code {
+	display: block;
+	color: var(--text);
+}
+.approval-actions {
+	margin-top: var(--s3);
+	justify-content: flex-end;
+	flex-wrap: wrap;
+}
+.approval-actions .button {
+	min-height: var(--row);
+}
+.approval-summary summary {
+	cursor: pointer;
+	line-height: var(--row);
+}
+.approval-summary summary code {
+	line-height: normal;
+}
+.approval-note {
+	width: 100%;
+	box-sizing: border-box;
+	margin-top: var(--s3);
+	min-height: var(--row);
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: var(--s2);
+	color: var(--text);
+	font: inherit;
+}
+.approval-history-link {
+	margin-right: auto;
+	min-height: var(--row);
+	color: var(--muted);
+	font-size: var(--fs-sm);
+}
+.approval-history-link:active,
+.approval-history-link:focus-visible {
+	color: var(--text);
+}
+.approval-search {
+	display: flex;
+	align-items: center;
+	gap: var(--s3);
+	padding: var(--s3) var(--x);
+	position: sticky;
+	top: 0;
+	background: var(--bg);
+	color: var(--muted);
+	font-size: var(--fs-sm);
+	white-space: nowrap;
+}
+.approval-search input {
+	min-width: 0;
+	margin: 0;
+}
+.approval-history article {
+	padding: var(--s3) var(--x);
+	border-bottom: 1px solid var(--line);
+	overflow-wrap: anywhere;
+	font-size: var(--fs-sm);
+	color: var(--muted);
+}
+.approval-history strong,
+.approval-history code {
+	color: var(--text);
+}
+.approval-history code {
+	display: block;
+	white-space: pre-wrap;
+	margin: var(--s2) 0;
+	font: var(--fs-code) var(--mono);
+}

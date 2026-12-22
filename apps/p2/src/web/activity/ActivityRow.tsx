@@ -2,7 +2,8 @@
 // The wheel opens this block's steps in the right-hand panel.
 
 import { type MouseEvent, type ReactNode, useContext } from "react";
-import { useRoute } from "../../runtime/web.tsx";
+import { HostContext, useRegistry, useRoute } from "../../runtime/web.tsx";
+import { ActivityExtras } from "../../runtime/web-core.ts";
 import { ToolActivityContext } from "../chat-context.ts";
 import { Ticker } from "../elanor-extra/ticker.tsx";
 import { tick } from "../haptics.ts";
@@ -27,6 +28,12 @@ export function Elapsed({ startedAt, endedAt, working }: { startedAt?: number; e
 	);
 }
 
+function Extras({ steps }: { steps: readonly Step[] }) {
+	const extras = useRegistry(ActivityExtras);
+	const callIds = steps.map((step) => step.id);
+	return Array.from(extras, ([key, Extra]) => <Extra key={key} callIds={callIds} />);
+}
+
 export function ActivityRow({
 	rowKey,
 	steps,
@@ -48,6 +55,7 @@ export function ActivityRow({
 	endedAt?: number;
 }) {
 	const tools = useContext(ToolActivityContext);
+	const extras = useContext(HostContext) && steps.length > 0 ? <Extras steps={steps} /> : null;
 	const route = useRoute();
 	const selected = !route.workspace && route.activity?.row === rowKey;
 	// At detail 4 each call opens the same panel with that step expanded; a wheel only before the first call.
@@ -55,6 +63,7 @@ export function ActivityRow({
 		return (
 			<div className="activity-rows" data-testid="activity" data-state={working ? "working" : "done"}>
 				<StepList entries={entries} onStep={(id) => toggleActivity(rowKey, id)} />
+				{extras}
 			</div>
 		);
 	const thought = entries.some((entry) => entry.kind === "thought");
@@ -162,6 +171,7 @@ export function ActivityRow({
 				</span>
 			</div>
 			<ThoughtSlot rowKey={rowKey} thought={wheelThought(entries, working)} working={working} />
+			{extras}
 		</div>
 	);
 }
